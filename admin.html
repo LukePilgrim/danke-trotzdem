@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inhalte bearbeiten – Danke Trotzdem</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/png" href="assets/img/logo-weiss.png">
+    <style>
+        :root { --accent: #ff4b2b; --bg: #f3f0ea; --ink: #1a1a1a; --line: #d8d3c8; }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+        header {
+            position: sticky; top: 0; z-index: 5; background: var(--ink); color: #fff;
+            display: flex; align-items: center; gap: 1rem; padding: .8rem 1.25rem; flex-wrap: wrap;
+        }
+        header img { height: 36px; }
+        header h1 { font-size: 1rem; margin: 0 auto 0 0; letter-spacing: .1em; text-transform: uppercase; }
+        main { max-width: 980px; margin: 0 auto; padding: 1.5rem 1.25rem 5rem; }
+        .help { background: #fff; border-left: 4px solid var(--accent); padding: 1rem 1.25rem; border-radius: 8px; line-height: 1.6; }
+        .help ol { margin: .4rem 0 0; padding-left: 1.2rem; }
+        fieldset { border: 0; background: #fff; border-radius: 12px; padding: 1.25rem; margin: 1.5rem 0 0; box-shadow: 0 1px 0 var(--line); }
+        legend { font-weight: 800; font-size: 1.15rem; padding: 0; float: left; width: 100%; margin-bottom: 1rem; }
+        label { display: block; font-size: .8rem; font-weight: 600; color: #555; margin-bottom: .8rem; }
+        input[type="color"] { height: 42px; padding: .2rem; cursor: pointer; }
+        input, textarea, select {
+            display: block; width: 100%; margin-top: .25rem; padding: .55rem .7rem;
+            border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: .95rem; background: #fcfbf8;
+        }
+        textarea { min-height: 90px; resize: vertical; }
+        input:focus, textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+        .row {
+            display: grid; gap: .6rem; align-items: end;
+            grid-template-columns: repeat(var(--cols), minmax(0, 1fr)) auto;
+            padding: .8rem; border: 1px solid var(--line); border-radius: 10px; margin-bottom: .6rem;
+        }
+        .row label { margin: 0; }
+        .row .acts { display: flex; gap: .3rem; }
+        button {
+            font: inherit; cursor: pointer; border-radius: 999px; border: 2px solid currentColor;
+            background: transparent; padding: .45rem 1rem; font-weight: 700; font-size: .85rem;
+        }
+        button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+        button.icon { padding: .3rem .6rem; border-width: 1px; }
+        header button { color: #fff; }
+        .hint { font-size: .8rem; color: #777; margin: -.4rem 0 1rem; }
+        .toast {
+            position: fixed; bottom: 1.5rem; left: 50%; translate: -50% 0; background: var(--ink); color: #fff;
+            padding: .7rem 1.2rem; border-radius: 999px; opacity: 0; transition: opacity .3s; pointer-events: none;
+        }
+        .toast.show { opacity: 1; }
+        .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 1rem; }
+        @media (max-width: 700px) { .row { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<header>
+    <img src="assets/img/logo-weiss.png" alt="">
+    <h1>Inhalte bearbeiten</h1>
+    <button type="button" id="reset">Änderungen verwerfen</button>
+    <button type="button" class="primary" id="download">content.js herunterladen</button>
+</header>
+
+<main>
+    <div class="help">
+        <strong>So geht's:</strong>
+        <ol>
+            <li>Texte, Songs und Termine unten ändern (wird automatisch als Entwurf in diesem Browser gemerkt).</li>
+            <li>„content.js herunterladen“ klicken.</li>
+            <li>Die heruntergeladene Datei <code>content.js</code> im Webseiten-Ordner ersetzen (bzw. per FTP hochladen).</li>
+            <li>Neue MP3s nach <code>assets/audio/</code>, Fotos nach <code>assets/img/</code> kopieren und den Pfad hier eintragen.</li>
+        </ol>
+    </div>
+    <form id="editor" autocomplete="off"></form>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="content.js"></script>
+<script>
+(function () {
+    'use strict';
+    const DRAFT_KEY = 'dt-content-draft';
+    const original = JSON.parse(JSON.stringify(window.CONTENT || {}));
+    let data = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null') || JSON.parse(JSON.stringify(original));
+    // Ältere Entwürfe um neu hinzugekommene Bereiche ergänzen
+    Object.keys(original).forEach((k) => { if (data[k] == null) data[k] = JSON.parse(JSON.stringify(original[k])); });
+
+    const SCHEMA = [
+        { title: 'Startseite', type: 'object', path: 'site', fields: [
+            { name: 'claim', label: 'Einleitungstext', textarea: true },
+            { name: 'shout', label: 'Hervorgehobener Spruch (Akzentfarbe, animiert)' },
+            { name: 'emailUser', label: 'E-Mail – Teil vor dem @' },
+            { name: 'emailDomain', label: 'E-Mail – Teil nach dem @' },
+            { name: 'bandmix', label: 'Bandmix-Link (leer = ausblenden)', input: 'url' },
+        ] },
+        { title: 'Farben', type: 'object', path: 'theme', defaults: true,
+          hint: 'Gilt für die ganze Seite (inkl. Impressum & Datenschutz). Dunkle Flächen und Text sollten gut zur hellen Farbe kontrastieren.',
+          fields: [
+            { name: 'black', label: 'Dunkel (Hintergrund, Text auf Hell)', input: 'color', default: '#0e0e0e' },
+            { name: 'paper', label: 'Hell (helle Bereiche, Laufband, Text auf Dunkel)', input: 'color', default: '#f3f0ea' },
+            { name: 'accent', label: 'Akzent (Buttons, Highlights, Kontakt-Block)', input: 'color', default: '#ff4b2b' },
+            { name: 'accentInk', label: 'Schrift auf Akzentfarbe', input: 'color', default: '#ffffff' },
+        ] },
+        { title: 'Über uns', type: 'object', path: 'about', fields: [
+            { name: 'headline', label: 'Überschrift' },
+            { name: 'image', label: 'Gruppenbild (Pfad, z. B. assets/img/band.jpg – leer = Platzhalter)' },
+            { name: 'paragraphs', label: 'Text (Absätze durch Leerzeile trennen)', textarea: true, paragraphs: true },
+        ] },
+        { title: 'Zahlen & Fakten', type: 'list', path: 'about.facts', fields: [
+            { name: 'value', label: 'Wert' }, { name: 'label', label: 'Beschriftung' },
+        ] },
+        { title: 'Songs (Audio-Player)', type: 'list', path: 'tracks',
+          hint: 'MP3 in den Ordner assets/audio/ legen und hier z. B. „assets/audio/mein-song.mp3“ eintragen.',
+          fields: [
+            { name: 'title', label: 'Titel' }, { name: 'file', label: 'Datei (Pfad)' }, { name: 'note', label: 'Zusatz (z. B. Demo)' },
+        ] },
+        { title: 'Live-Termine', type: 'list', path: 'events',
+          hint: 'Vergangene Termine wandern automatisch nach unten in „Vergangene Gigs“.',
+          fields: [
+            { name: 'date', label: 'Datum', input: 'date' }, { name: 'time', label: 'Uhrzeit', input: 'time' },
+            { name: 'venue', label: 'Location' }, { name: 'city', label: 'Stadt' },
+            { name: 'info', label: 'Info' }, { name: 'link', label: 'Eventseite (Link, optional)', input: 'url' },
+            { name: 'linkLabel', label: 'Button-Text (optional, Standard: „Zur Eventseite“)' },
+        ] },
+        { title: 'Band-Mitglieder', type: 'list', path: 'members',
+          hint: 'Foto leer lassen = Platzhalter. Sonst z. B. „assets/img/jannis.jpg“.',
+          fields: [
+            { name: 'name', label: 'Name' }, { name: 'role', label: 'Instrument / Rolle' }, { name: 'image', label: 'Foto (Pfad)' },
+        ] },
+        { title: 'Bühne: Comic-Figuren auf dem Player', type: 'list', path: 'stage',
+          hint: 'Reihenfolge = von links nach rechts. Gesicht: transparentes PNG (ca. 200×180 px, Gesicht füllt das Bild) nach assets/img/faces/ legen, z. B. „assets/img/faces/jannis.png“. Leer = Comic-Gesicht. Hüte werden auch über Fotos angezeigt (Strohhut sieht in Beige #e3c27a am besten aus).',
+          fields: [
+            { name: 'name', label: 'Name' },
+            { name: 'instrument', label: 'Instrument', options: [['vocals', 'Gesang'], ['guitar', 'Gitarre'], ['bass', 'Bass'], ['drums', 'Schlagzeug']] },
+            { name: 'face', label: 'Gesicht (PNG-Pfad)' },
+            { name: 'skin', label: 'Hautfarbe', input: 'color', default: '#f2c9a0' },
+            { name: 'shirt', label: 'Jacke', input: 'color', default: '#2b5ea8' },
+            { name: 'pants', label: 'Hose', input: 'color', default: '#333333' },
+            { name: 'color', label: 'Instrument-Farbe', input: 'color', default: '#c0392b' },
+            { name: 'hat', label: 'Hut', options: [['', 'kein Hut'], ['beanie', 'Mütze'], ['cap', 'Cap'], ['party', 'Partyhut'], ['straw', 'Strohhut']] },
+            { name: 'hatColor', label: 'Hutfarbe', input: 'color', default: '#ff4b2b' },
+            { name: 'jaw', label: 'Mundlinie in % (nur Gesang mit Foto, Standard 65)', input: 'number', placeholder: '65' },
+        ] },
+        { title: 'Instagram: Bilder-Grid', type: 'list', path: 'gallery',
+          hint: 'Bilder nach assets/img/ legen (am besten quadratisch) und hier z. B. „assets/img/live-1.jpg“ eintragen. Leer = Platzhalter.',
+          fields: [
+            { name: 'image', label: 'Bild (Pfad)' }, { name: 'alt', label: 'Beschreibung' },
+        ] },
+        { title: 'Instagram: Account', type: 'object', path: 'instagram',
+          fields: [
+            { name: 'handle', label: 'Benutzername (ohne @) – Link erscheint unter den Bildern' },
+        ] },
+    ];
+
+    const form = document.getElementById('editor');
+    const getAt = (path, create) => path.split('.').reduce((o, k) => {
+        if (o[k] == null && create) o[k] = ['facts', 'tracks', 'events', 'members', 'gallery', 'stage'].includes(k) ? [] : {};
+        return o[k];
+    }, data);
+    const attr = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+    function control(f, value, key) {
+        const type = f.input || 'text';
+        if (f.textarea) {
+            let v = value;
+            if (f.paragraphs) v = (value || []).join('\n\n');
+            if (f.lines) v = (value || []).join('\n');
+            return `<label>${f.label}<textarea data-key="${key}">${attr(v)}</textarea></label>`;
+        }
+        if (f.options) {
+            return `<label>${f.label}<select data-key="${key}">${f.options.map(([v, l]) => `<option value="${v}"${v === value ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
+        }
+        return `<label>${f.label}<input type="${type}" data-key="${key}" value="${attr(value || (type === 'color' ? f.default : value))}"${f.placeholder ? ` placeholder="${attr(f.placeholder)}"` : ''}></label>`;
+    }
+
+    function render() {
+        form.innerHTML = SCHEMA.map((s, si) => {
+            const hint = s.hint ? `<p class="hint">${s.hint}</p>` : '';
+            if (s.type === 'object') {
+                const obj = getAt(s.path, true);
+                const reset = s.defaults ? `<button type="button" data-act="defaults" data-s="${si}">Standardfarben wiederherstellen</button>` : '';
+                return `<fieldset><legend>${s.title}</legend>${hint}<div class="${s.defaults ? 'swatches' : ''}">${s.fields.map((f) => control(f, obj[f.name], `${si}|${f.name}`)).join('')}</div>${reset}</fieldset>`;
+            }
+            const arr = getAt(s.path, true);
+            const rows = arr.map((item, i) => `
+                <div class="row" style="--cols:${Math.min(s.fields.length, 3)}">
+                    ${s.fields.map((f) => control(f, item[f.name], `${si}|${f.name}|${i}`)).join('')}
+                    <div class="acts">
+                        <button type="button" class="icon" data-act="up" data-s="${si}" data-i="${i}" title="Nach oben">↑</button>
+                        <button type="button" class="icon" data-act="del" data-s="${si}" data-i="${i}" title="Löschen">✕</button>
+                    </div>
+                </div>`).join('');
+            return `<fieldset><legend>${s.title}</legend>${hint}${rows}<button type="button" data-act="add" data-s="${si}">+ Hinzufügen</button></fieldset>`;
+        }).join('');
+    }
+
+    function save() { localStorage.setItem(DRAFT_KEY, JSON.stringify(data)); }
+
+    form.addEventListener('input', (ev) => {
+        const key = ev.target.dataset.key;
+        if (!key) return;
+        const [si, name, i] = key.split('|');
+        const s = SCHEMA[+si];
+        const f = s.fields.find((x) => x.name === name);
+        let v = ev.target.value;
+        if (f.paragraphs) v = v.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+        if (f.lines) v = v.split('\n').map((p) => p.trim()).filter(Boolean);
+        const target = s.type === 'object' ? getAt(s.path, true) : getAt(s.path, true)[+i];
+        target[name] = v;
+        save();
+    });
+
+    form.addEventListener('click', (ev) => {
+        const btn = ev.target.closest('button[data-act]');
+        if (!btn) return;
+        const s = SCHEMA[+btn.dataset.s];
+        if (btn.dataset.act === 'defaults') {
+            const obj = getAt(s.path, true);
+            s.fields.forEach((f) => { obj[f.name] = f.default; });
+            save();
+            render();
+            return;
+        }
+        const arr = getAt(s.path, true);
+        const i = +btn.dataset.i;
+        if (btn.dataset.act === 'add') arr.push(Object.fromEntries(s.fields.map((f) => [f.name, f.default ?? (f.options ? f.options[0][0] : '')])));
+        if (btn.dataset.act === 'del' && confirm('Eintrag wirklich löschen?')) arr.splice(i, 1);
+        if (btn.dataset.act === 'up' && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
+        save();
+        render();
+    });
+
+    document.getElementById('download').addEventListener('click', () => {
+        const header = '/*\n * INHALTE DER WEBSEITE – erstellt mit admin.html am ' + new Date().toLocaleString('de-DE') +
+            '\n * Bearbeiten: admin.html im Browser öffnen oder diese Datei direkt anpassen.\n */\n';
+        const js = header + 'window.CONTENT = ' + JSON.stringify(data, null, 2) + ';\n';
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([js], { type: 'text/javascript' }));
+        a.download = 'content.js';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        toast('content.js heruntergeladen – jetzt im Webseiten-Ordner ersetzen.');
+    });
+
+    document.getElementById('reset').addEventListener('click', () => {
+        if (!confirm('Alle nicht heruntergeladenen Änderungen verwerfen?')) return;
+        localStorage.removeItem(DRAFT_KEY);
+        data = JSON.parse(JSON.stringify(original));
+        render();
+        toast('Entwurf verworfen.');
+    });
+
+    function toast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    if (localStorage.getItem(DRAFT_KEY)) toast('Gespeicherter Entwurf geladen.');
+    render();
+})();
+</script>
+</body>
+</html>
