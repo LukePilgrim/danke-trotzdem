@@ -1,5 +1,5 @@
 /*
- * INHALTE DER WEBSEITE – erstellt mit admin.html am 2.11.2026, 10:16:03
+ * INHALTE DER WEBSEITE – erstellt mit admin.html am 29.12.2026, 09:47:13
  * Bearbeiten: admin.html im Browser öffnen oder diese Datei direkt anpassen.
  */
 window.CONTENT = {
@@ -20,9 +20,9 @@ window.CONTENT = {
   },
   "about": {
     "headline": "Ambitionierte Nichtexperten.",
-    "image": "",
+    "image": "assets/img/cover.jpg",
     "paragraphs": [
-      "Ambitionierte Nichtexperten mit Spaß an der gemeinsamen Musik. Hamburgs Bühnen sind unser Ziel – dazu die Aufnahme unseres ersten Albums.",
+      "Ambitionierte Nichtexperten mit Spaß an der gemeinsamen Musik. Unsere Texte sind uns wichtig. Hamburgs Bühnen sind unser Ziel – dazu die Aufnahme unseres ersten Albums.",
       "Wir sind beeinflusst durch … Musik."
     ],
     "facts": [
@@ -46,19 +46,19 @@ window.CONTENT = {
   },
   "tracks": [
     {
-      "title": "Song Nummer Eins",
-      "file": "assets/audio/song-1.mp3",
-      "note": "Demo"
+      "title": "Ganz normal",
+      "file": "assets/audio/ganz-normal.mp3",
+      "note": "Proberaum Mitschnitt"
     },
     {
-      "title": "Song Nummer Zwei",
-      "file": "assets/audio/song-2.mp3",
-      "note": "Proberaum-Mitschnitt"
+      "title": "Herzbesetzer",
+      "file": "assets/audio/herzbesetzer.mp3",
+      "note": "Proberaum Mitschnitt"
     },
     {
-      "title": "Song Nummer Drei",
-      "file": "assets/audio/song-3.mp3",
-      "note": ""
+      "title": "Künstler",
+      "file": "assets/audio/künstler.mp3",
+      "note": "Proberaum Mitschnitt"
     }
   ],
   "stage": [
@@ -76,7 +76,7 @@ window.CONTENT = {
     {
       "name": "Lukas",
       "instrument": "bass",
-        "face": "assets/img/faces/face.png",
+      "face": "assets/img/faces/face.png",
       "skin": "#f2c9a0",
       "shirt": "#2b5ea8",
       "pants": "#4a3b2a",
@@ -87,7 +87,7 @@ window.CONTENT = {
     {
       "name": "Vasko",
       "instrument": "drums",
-        "face": "assets/img/faces/face.png",
+      "face": "assets/img/faces/face.png",
       "skin": "#e8b98f",
       "shirt": "#7a3fa0",
       "pants": "#333333",
@@ -98,7 +98,7 @@ window.CONTENT = {
     {
       "name": "Jannis",
       "instrument": "vocals",
-        "face": "assets/img/faces/face.png",
+      "face": "assets/img/faces/face.png",
       "skin": "#f2c9a0",
       "shirt": "#ff4b2b",
       "pants": "#2b2b4a",
@@ -109,7 +109,7 @@ window.CONTENT = {
     {
       "name": "Dieter",
       "instrument": "guitar",
-        "face": "assets/img/faces/face.png",
+      "face": "assets/img/faces/face.png",
       "skin": "#f0c49a",
       "shirt": "#d9a326",
       "pants": "#3a5a3a",
@@ -120,28 +120,11 @@ window.CONTENT = {
   ],
   "events": [
     {
-      "date": "2026-12-05",
-      "time": "20:00",
-      "venue": "Location folgt",
-      "city": "Hamburg",
-      "info": "Mit Freunden",
-      "link": "https://www.bandmix.de/danketrotzdem/",
-      "linkLabel": ""
-    },
-    {
-      "date": "2027-02-14",
-      "time": "21:00",
-      "venue": "Location folgt",
-      "city": "Hamburg",
-      "info": "",
-      "link": ""
-    },
-    {
       "date": "2026-05-10",
       "time": "19:30",
       "venue": "Beispiel-Club",
       "city": "Hamburg",
-      "info": "",
+      "info": "Dies ist ein Platzhalter Konzert",
       "link": ""
     }
   ],
@@ -178,14 +161,32 @@ window.CONTENT = {
     }
   ],
   "gallery": [
-    { "image": "", "alt": "Bandfoto" },
-    { "image": "", "alt": "Live" },
-    { "image": "", "alt": "Proberaum" },
-    { "image": "", "alt": "Backstage" },
-    { "image": "", "alt": "Studio" },
-    { "image": "", "alt": "Hamburg" }
+    {
+      "image": "",
+      "alt": "Bandfoto"
+    },
+    {
+      "image": "",
+      "alt": "Live"
+    },
+    {
+      "image": "",
+      "alt": "Proberaum"
+    },
+    {
+      "image": "",
+      "alt": "Backstage"
+    },
+    {
+      "image": "",
+      "alt": "Studio"
+    },
+    {
+      "image": "",
+      "alt": "Hamburg"
+    }
   ],
   "instagram": {
-    "handle": "annenmaykantereit"
+    "handle": "danketrotzdemband"
   }
 };
